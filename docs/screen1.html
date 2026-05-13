@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>월간 보고서 자동 생성 — URL 입력</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #F5F6FA;
+      color: #2C3E50;
+      font-size: 14px;
+      line-height: 1.6;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    header {
+      background-color: #2C3E50;
+      color: #F5F6FA;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 24px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #2C3E50;
+    }
+
+    /* 보고 기간 선택 */
+    .period-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 32px;
+      align-items: center;
+    }
+
+    .period-row label {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    select {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid #CBD0D8;
+      border-radius: 4px;
+      background: #fff;
+      color: #2C3E50;
+      font-size: 14px;
+    }
+
+    /* URL 입력 테이블 */
+    .url-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .url-table thead th {
+      background-color: #2C3E50;
+      color: #F5F6FA;
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .url-table tbody tr:nth-child(even) {
+      background-color: #ECEEF4;
+    }
+
+    .url-table tbody tr:nth-child(odd) {
+      background-color: #fff;
+    }
+
+    .url-table tbody td {
+      padding: 10px 14px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .url-table td.week-label {
+      font-weight: 600;
+      width: 80px;
+    }
+
+    .url-table input[type="text"] {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #CBD0D8;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #2C3E50;
+      background: #fff;
+    }
+
+    .url-table input[type="text"]:focus {
+      outline: 2px solid #2980B9;
+      border-color: #2980B9;
+    }
+
+    .status-badge {
+      display: inline-block;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+      font-weight: 500;
+    }
+
+    .status-badge.entered {
+      background-color: #D5EAF7;
+      color: #2980B9;
+    }
+
+    .status-badge.empty {
+      background-color: #EDEDED;
+      color: #888;
+    }
+
+    /* 행 추가 버튼 */
+    .btn-add {
+      background: none;
+      border: 1px dashed #2980B9;
+      color: #2980B9;
+      padding: 7px 16px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 32px;
+    }
+
+    .btn-add:hover {
+      background-color: #EBF5FB;
+    }
+
+    /* 보고서 생성 버튼 */
+    .btn-generate {
+      display: block;
+      width: 100%;
+      height: 48px;
+      background-color: #2980B9;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-generate:hover {
+      background-color: #2471A3;
+    }
+
+    .helper-text {
+      font-size: 12px;
+      color: #7F8C8D;
+      margin-bottom: 32px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>월간 보고서 자동 생성 도구</header>
+
+  <main>
+
+    <!-- 보고 기간 선택 -->
+    <div class="period-row">
+      <label>보고 기간</label>
+      <select id="year">
+        <option>2026년</option>
+        <option>2025년</option>
+      </select>
+      <select id="month">
+        <option>4월</option>
+        <option>5월</option>
+        <option>6월</option>
+      </select>
+    </div>
+
+    <!-- URL 입력 테이블 -->
+    <h2>주차별 전체 업무보고 Confluence URL</h2>
+    <p class="helper-text">각 주차의 전체 조직 업무보고가 작성된 Confluence 페이지 URL을 입력하세요.</p>
+
+    <table class="url-table">
+      <thead>
+        <tr>
+          <th style="width: 80px;">주차</th>
+          <th>Confluence 페이지 URL</th>
+          <th style="width: 80px; text-align:center;">상태</th>
+        </tr>
+      </thead>
+      <tbody id="url-tbody">
+        <tr>
+          <td class="week-label">1주차</td>
+          <td><input type="text" value="https://confluence.ncsoft.com/pages/weekly-report-2026-04-w1" oninput="updateStatus(this)" /></td>
+          <td style="text-align:center;"><span class="status-badge entered">입력됨</span></td>
+        </tr>
+        <tr>
+          <td class="week-label">2주차</td>
+          <td><input type="text" value="https://confluence.ncsoft.com/pages/weekly-report-2026-04-w2" oninput="updateStatus(this)" /></td>
+          <td style="text-align:center;"><span class="status-badge entered">입력됨</span></td>
+        </tr>
+        <tr>
+          <td class="week-label">3주차</td>
+          <td><input type="text" value="https://confluence.ncsoft.com/pages/weekly-report-2026-04-w3" oninput="updateStatus(this)" /></td>
+          <td style="text-align:center;"><span class="status-badge entered">입력됨</span></td>
+        </tr>
+        <tr>
+          <td class="week-label">4주차</td>
+          <td><input type="text" placeholder="https://confluence.ncsoft.com/pages/..." oninput="updateStatus(this)" /></td>
+          <td style="text-align:center;"><span class="status-badge empty">미입력</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 행 추가 버튼 -->
+    <button class="btn-add" onclick="addRow()">+ 주차 추가</button>
+
+    <!-- 보고서 생성 버튼 -->
+    <button class="btn-generate" onclick="alert('보고서 생성을 시작합니다.')">보고서 생성</button>
+
+  </main>
+
+  <script>
+    let weekCount = 4;
+
+    function updateStatus(input) {
+      const badge = input.closest('tr').querySelector('.status-badge');
+      if (input.value.trim() !== '') {
+        badge.textContent = '입력됨';
+        badge.className = 'status-badge entered';
+      } else {
+        badge.textContent = '미입력';
+        badge.className = 'status-badge empty';
+      }
+    }
+
+    function addRow() {
+      weekCount++;
+      const tbody = document.getElementById('url-tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="week-label">${weekCount}주차</td>
+        <td><input type="text" placeholder="https://confluence.ncsoft.com/pages/..." oninput="updateStatus(this)"
+          style="width:100%;height:36px;padding:0 10px;border:1px solid #CBD0D8;border-radius:4px;font-size:14px;" /></td>
+        <td style="text-align:center;"><span class="status-badge empty">미입력</span></td>
+      `;
+      tbody.appendChild(tr);
+    }
+  </script>
+
+</body>
+</html>
